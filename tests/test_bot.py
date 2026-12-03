@@ -418,3 +418,23 @@ def test_history_stats_banner_settings_and_preview_cancel(env, tmp_path: Path):
     assert len(real_bot.message_handlers) >= 4
     assert len(real_bot.callback_query_handlers) >= 1
     assert real_ctrl.is_admin(admin_id)
+
+
+def test_render_health_server_and_bundled_logo_seed(tmp_path: Path):
+    import urllib.request
+    from main import seed_bundled_logo, start_health_server
+
+    server = start_health_server(0)
+    try:
+        port = server.server_address[1]
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3) as resp:
+            assert resp.status == 200
+            assert b"running" in resp.read()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    target_logo = tmp_path / "disk" / "logo.png"
+    seeded = seed_bundled_logo(target_logo)
+    assert seeded.exists()
+    assert seeded.stat().st_size > 0

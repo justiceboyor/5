@@ -121,6 +121,8 @@ _BOLD_FONT_CANDIDATES = [
     r"C:\Windows\Fonts\calibrib.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
 ]
 
 _REGULAR_FONT_CANDIDATES = [
@@ -129,6 +131,8 @@ _REGULAR_FONT_CANDIDATES = [
     r"C:\Windows\Fonts\calibri.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
 ]
 
 _MONO_FONT_CANDIDATES = [
@@ -137,6 +141,7 @@ _MONO_FONT_CANDIDATES = [
     r"C:\Windows\Fonts\courbd.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
 ]
 
 

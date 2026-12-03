@@ -1,0 +1,27 @@
+services:
+  - type: worker
+    name: taskfun-payment-bot
+    runtime: docker
+    plan: starter
+    autoDeploy: true
+    disk:
+      name: taskfun-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: PAYMENT_GROUP_ID
+        sync: false
+      - key: JOIN_URL
+        value: http://t.me/tasksfun_bot/start
+      - key: TXN_EXPLORER_URL
+        value: https://bscscan.com/tx/
+      - key: DATABASE_PATH
+        value: /var/data/taskfun_payments.db
+      - key: LOGO_PATH
+        value: /var/data/logo.png
+      - key: OUTPUT_DIR
+        value: /var/data/output

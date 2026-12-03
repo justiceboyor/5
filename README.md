@@ -106,7 +106,61 @@ pytest -v
 
 ## Hosting & Deployment
 
-### Option 1: Linux VPS (Ubuntu / Debian with `systemd`)
+### Option 1: Deploy on Render (Full Step-by-Step Guide)
+
+This repository includes [Dockerfile](Dockerfile), [render.yaml](render.yaml), and a built-in HTTP health-check listener in [main.py](main.py) so it works on **both** Render **Background Workers** (recommended for 24/7 polling + Persistent Disk) and **Web Services** (Free tier testing).
+
+> **Important:** Stop any local copy of `python main.py` running on your PC before deploying to Render. Telegram only allows **one** active polling instance per bot token (`409 Conflict` occurs if two copies run at the same time).
+
+#### Step 1: Push Your Code to GitHub
+1. Make sure `.env` is **not** committed (`.gitignore` already excludes `.env`, `data/`, `output/`, and `.venv/`).
+2. Run in PowerShell inside the project folder:
+   ```powershell
+   git init
+   git add .
+   git commit -m "Initial commit: Task Fun Payment Announcement Bot"
+   git branch -M main
+   git remote add origin https://github.com/<YOUR_USERNAME>/<YOUR_REPO>.git
+   git push -u origin main
+   ```
+
+#### Step 2A: Deploy via Render Blueprint (`render.yaml` — Recommended 24/7 Production)
+Best for production because **Background Worker + Persistent Disk** keeps your SQLite payment history and custom logo across redeploys and never sleeps.
+1. Log in to [Render](https://dashboard.render.com).
+2. Click **New + → Blueprint**.
+3. Connect your GitHub repository — Render detects `render.yaml` automatically.
+4. Fill in the prompted secret environment variables:
+   - `BOT_TOKEN` = your token from `@BotFather`
+   - `ADMIN_IDS` = your Telegram user ID (comma-separated for multiple admins)
+   - `PAYMENT_GROUP_ID` = your target Telegram channel/group ID (e.g. `-1001234567890` or `@channelusername`)
+5. Click **Apply** and wait for the Docker build (`fonts-dejavu-core` + `requirements.txt`) to finish and show **Live**.
+
+#### Step 2B: Deploy as a Render Web Service (Free Tier Option)
+> **Note on Free Tier:** Render Free Web Services sleep after 15 minutes of HTTP inactivity and do **not** include a Persistent Disk (SQLite history resets on redeploy/restart). For reliable 24/7 production, use **Option 2A**.
+
+1. In Render Dashboard, click **New + → Web Service** and connect your GitHub repo.
+2. Configure:
+   - **Runtime**: `Docker` (recommended so `DejaVuSans` fonts are installed) or `Python 3`
+   - **Build Command** *(if using Python 3 runtime)*: `pip install -r requirements.txt`
+   - **Start Command** *(if using Python 3 runtime)*: `python -u main.py`
+   - **Instance Type**: `Free`
+3. Under **Environment Variables**, add:
+   - `BOT_TOKEN` = `<your_bot_token>`
+   - `ADMIN_IDS` = `<your_telegram_user_id>`
+   - `PAYMENT_GROUP_ID` = `<your_group_or_channel_id>`
+   - `JOIN_URL` = `http://t.me/tasksfun_bot/start`
+   - `TXN_EXPLORER_URL` = `https://bscscan.com/tx/`
+4. Click **Create Web Service**. Render automatically injects `PORT`, and `main.py` starts a lightweight HTTP health-check server on `0.0.0.0:$PORT` while running Telegram polling.
+5. *(Optional Free-Tier Keep-Alive)*: Point a free uptime monitor (e.g. UptimeRobot) at your Render service URL `https://<your-app>.onrender.com/` every 5–10 minutes to prevent sleeping.
+
+#### Step 3: Verify Deployment
+1. Open **Logs** in the Render Dashboard — confirm you see:
+   `Task Fun Payment Announcement Bot is starting...`
+2. Message `/start` to your bot on Telegram and test **🖼️ Banner Settings → 👁️ Preview Sample Banner**.
+
+---
+
+### Option 2: Linux VPS (Ubuntu / Debian with `systemd`)
 
 1. Upload the project to `/opt/taskfun-payment-bot` and create a virtual environment:
    ```bash
@@ -143,20 +197,9 @@ pytest -v
    sudo systemctl status taskfun-payment-bot
    ```
 
-### Option 2: Docker
+### Option 3: Docker (Self-Hosted)
 
-Create a `Dockerfile` in the project root:
-
-```dockerfile
-FROM python:3.12-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-CMD ["python", "-u", "main.py"]
-```
-
-Run with persistent volumes for `data/`, `assets/`, and `output/`:
+Use the included `Dockerfile` with persistent volumes for `data/`, `assets/`, and `output/`:
 
 ```bash
 docker build -t taskfun-payment-bot .
@@ -168,6 +211,6 @@ docker run -d --name taskfun-payment-bot --restart unless-stopped \
   taskfun-payment-bot
 ```
 
-### Option 3: Windows Server (Background Execution)
+### Option 4: Windows Server (Background Execution)
 
 Use **Task Scheduler** or **NSSM** (`nssm install TaskFunPaymentBot`) pointing to `C:\path\to\.venv\Scripts\python.exe` with argument `main.py` and working directory set to the project folder.
